@@ -1,0 +1,198 @@
+{
+ "openapi": "3.0.0",
+ "info": {
+  "title": "Email Address Checker",
+  "version": "1.0.0",
+  "description": "Check email addresses before you store or mail them: RFC 5322/5321 syntax (incl. quoted local parts, IDN domains, SMTPUTF8 flag), live MX lookup via DNS-over-HTTPS (null MX RFC 7505, implicit MX via A record, mailbox provider hint such as Google Workspace or Microsoft 365), disposable/temporary domain detection (10,000+ domains, open CC0 list, subdomains included), free webmail provider and role-account (info@, support@) flags, typo suggestions (gmial.com -> gmail.com, .con -> .com), normalized address (Gmail dots/+tags), a 0-100 score and a simple verdict (valid, risky, disposable, invalid). POST /batch checks up to 25 addresses per call. No SMTP probing and nothing is stored. Built with AI assistance (Claude) and reviewed/tested by the author."
+ },
+ "servers": [
+  {
+   "url": "https://emailcheck-api.agebreak-co.workers.dev"
+  }
+ ],
+ "paths": {
+  "/verify": {
+   "get": {
+    "operationId": "verifyEmail",
+    "summary": "Verify an email address",
+    "description": "Full check: syntax, MX/DNS, disposable, free provider, role account, typo suggestion, normalized form, score (0-100) and verdict (valid / risky / disposable / invalid).",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "description": "Email address to check (also accepts 'Name <addr>' and mailto:)",
+      "schema": {
+       "type": "string",
+       "example": "john.doe@gmail.com"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "email": "john.doe@gmial.com",
+         "normalized": "john.doe@gmial.com",
+         "verdict": "risky",
+         "score": 60,
+         "syntax": {
+          "valid": true,
+          "errors": [],
+          "smtputf8": false
+         },
+         "local_part": "john.doe",
+         "domain": "gmial.com",
+         "disposable": false,
+         "free_provider": false,
+         "role_account": false,
+         "did_you_mean": "john.doe@gmail.com",
+         "dns": {
+          "mx_found": true,
+          "mx_records": [
+           {
+            "priority": 10,
+            "exchange": "mx.example.net"
+           }
+          ],
+          "implicit_mx_a_record": false,
+          "null_mx": false,
+          "nxdomain": false,
+          "error": null
+         },
+         "mail_provider": null,
+         "reasons": [
+          "possible typo in domain"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Missing parameter"
+     }
+    }
+   }
+  },
+  "/syntax": {
+   "get": {
+    "operationId": "checkSyntax",
+    "summary": "Syntax-only check (no DNS)",
+    "description": "Fast offline check: RFC syntax, disposable, free provider, role account, typo suggestion, normalized form. No DNS lookup, verdict is valid_syntax / risky / disposable / invalid.",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "description": "Email address to check",
+      "schema": {
+       "type": "string",
+       "example": "info@company.con"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Missing parameter"
+     }
+    }
+   }
+  },
+  "/domain": {
+   "get": {
+    "operationId": "checkDomain",
+    "summary": "Check an email domain",
+    "description": "MX records, null MX, implicit MX (A record), mail provider hint, disposable and free-provider flags, accepts_mail boolean. An email address may be passed too (the part after @ is used).",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Domain (or email address)",
+      "schema": {
+       "type": "string",
+       "example": "outlook.com"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Missing parameter"
+     }
+    }
+   }
+  },
+  "/batch": {
+   "post": {
+    "operationId": "batchVerify",
+    "summary": "Verify up to 25 emails",
+    "description": "Body {\"emails\": [...], \"dns\": true}. Set dns=false for syntax-only. Returns per-address results plus a verdict summary. Same-domain DNS lookups are shared.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "emails": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "maxItems": 25
+         },
+         "dns": {
+          "type": "boolean",
+          "default": true
+         }
+        },
+        "required": [
+         "emails"
+        ]
+       },
+       "example": {
+        "emails": [
+         "anna@gmail.com",
+         "test@mailinator.com",
+         "bob@gmial.com",
+         "sales@microsoft.com"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad body"
+     },
+     "413": {
+      "description": "More than 25 emails"
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "health",
+    "summary": "Service status",
+    "description": "Status, version and disposable list size/date.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}
