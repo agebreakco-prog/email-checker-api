@@ -7,7 +7,7 @@ Small, fast HTTP API (Cloudflare Worker, single file, no dependencies, nothing s
 One call returns:
 
 - **Syntax** per RFC 5322 / 5321: dot-atom and quoted local parts, 64/254 length limits, domain label rules, IDN domains (converted to punycode), SMTPUTF8 flag for non-ASCII local parts. Also accepts `Name <addr>` and `mailto:` input.
-- **DNS / MX** via DNS-over-HTTPS (Cloudflare, Google fallback): MX records, non-existent domains (NXDOMAIN), null MX (RFC 7505, "this domain accepts no mail"), implicit MX via A/AAAA record, and a mailbox provider hint (Google Workspace, Microsoft 365, Zoho, Proton, ...).
+- **DNS / MX** via DNS-over-HTTPS (Cloudflare, Google fallback): MX records, non-existent domains (NXDOMAIN), null MX (RFC 7505, "this domain accepts no mail"), implicit MX via A record, and a mailbox provider hint (Google Workspace, Microsoft 365, Zoho, Proton, ...).
 - **Disposable / temporary domains**: 10,000+ domains from the open [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) list (CC0), subdomains included.
 - **Free webmail** (gmail.com, outlook.com, web.de, ...) and **role accounts** (info@, support@, noreply@, ...).
 - **Typo suggestions**: `gmial.com -> gmail.com`, `hotmial.com -> hotmail.com`, `company.con -> company.com`.
@@ -21,7 +21,7 @@ One call returns:
 | GET | `/verify?email=john@gmail.com` | Full check (syntax + DNS + all flags) |
 | GET | `/syntax?email=john@gmial.com` | Same without DNS - fastest |
 | GET | `/domain?domain=outlook.com` | Domain only: MX, accepts_mail, disposable, free, provider |
-| POST | `/batch` | `{"emails": [...], "dns": true}` up to 25 addresses, with a verdict summary |
+| POST | `/batch` | `{"emails": [...], "dns": true}` up to 20 addresses, with a verdict summary |
 | GET | `/health` | Status and disposable list size/date |
 
 Example `/verify?email=john.doe@gmial.com`:

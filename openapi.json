@@ -3,7 +3,7 @@
  "info": {
   "title": "Email Address Checker",
   "version": "1.0.0",
-  "description": "Check email addresses before you store or mail them: RFC 5322/5321 syntax (incl. quoted local parts, IDN domains, SMTPUTF8 flag), live MX lookup via DNS-over-HTTPS (null MX RFC 7505, implicit MX via A record, mailbox provider hint such as Google Workspace or Microsoft 365), disposable/temporary domain detection (10,000+ domains, open CC0 list, subdomains included), free webmail provider and role-account (info@, support@) flags, typo suggestions (gmial.com -> gmail.com, .con -> .com), normalized address (Gmail dots/+tags), a 0-100 score and a simple verdict (valid, risky, disposable, invalid). POST /batch checks up to 25 addresses per call. No SMTP probing and nothing is stored. Built with AI assistance (Claude) and reviewed/tested by the author."
+  "description": "Check email addresses before you store or mail them: RFC 5322/5321 syntax (incl. quoted local parts, IDN domains, SMTPUTF8 flag), live MX lookup via DNS-over-HTTPS (null MX RFC 7505, implicit MX via A record, mailbox provider hint such as Google Workspace or Microsoft 365), disposable/temporary domain detection (10,000+ domains, open CC0 list, subdomains included), free webmail provider and role-account (info@, support@) flags, typo suggestions (gmial.com -> gmail.com, .con -> .com), normalized address (Gmail dots/+tags), a 0-100 score and a simple verdict (valid, risky, disposable, invalid). POST /batch checks up to 20 addresses per call. No SMTP probing and nothing is stored. Built with AI assistance (Claude) and reviewed/tested by the author."
  },
  "servers": [
   {
@@ -133,7 +133,7 @@
   "/batch": {
    "post": {
     "operationId": "batchVerify",
-    "summary": "Verify up to 25 emails",
+    "summary": "Verify up to 20 emails",
     "description": "Body {\"emails\": [...], \"dns\": true}. Set dns=false for syntax-only. Returns per-address results plus a verdict summary. Same-domain DNS lookups are shared.",
     "requestBody": {
      "required": true,
@@ -147,7 +147,7 @@
           "items": {
            "type": "string"
           },
-          "maxItems": 25
+          "maxItems": 20
          },
          "dns": {
           "type": "boolean",
@@ -177,7 +177,7 @@
       "description": "Bad body"
      },
      "413": {
-      "description": "More than 25 emails"
+      "description": "More than 20 emails"
      }
     }
    }

@@ -33,7 +33,7 @@ r = (await call('/verify?email=a%40example.com')).body; ok(r.dns.null_mx && r.ve
 r = (await call('/domain?domain=outlook.com')).body; ok(r.accepts_mail && r.free_provider && /Microsoft/.test(r.mail_provider), 'domain outlook ' + r.mail_provider);
 r = (await call('/batch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ emails: ['a@gmail.com', 'b@gmail.com', 'x@mailinator.com', 'bad@@x'] }) }));
 ok(r.status === 200 && r.body.count === 4 && r.body.summary.valid === 2 && r.body.summary.disposable === 1 && r.body.summary.invalid === 1, 'batch ' + JSON.stringify(r.body.summary));
-ok((await call('/batch', { method: 'POST', body: JSON.stringify({ emails: Array(26).fill('a@b.com') }) })).status === 413, 'batch 413');
+ok((await call('/batch', { method: 'POST', body: JSON.stringify({ emails: Array(21).fill('a@b.com') }) })).status === 413, 'batch 413');
 ok((await call('/batch')).status === 405, 'batch GET 405');
 ok((await call('/verify')).status === 400, 'missing param 400');
 ok((await call('/nope')).status === 404, '404');

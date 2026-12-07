@@ -11020,13 +11020,9 @@ async function lookupDomain(domain) {
   if (recs.length === 1 && (recs[0].exchange === '' || recs[0].exchange === '.')) { out.null_mx = true; return out; } // RFC 7505
   out.mx_records = recs.filter((r) => r.exchange && r.exchange !== '.');
   out.mx_found = out.mx_records.length > 0;
-  if (!out.mx_found) { // RFC 5321 5.1 implicit MX: A/AAAA record of the domain
+  if (!out.mx_found) { // RFC 5321 5.1 implicit MX: A record of the domain
     const a = await doh(domain, 'A');
     if (!a.error && (a.Answer || []).some((x) => x.type === 1)) out.a_fallback = true;
-    else {
-      const aaaa = await doh(domain, 'AAAA');
-      if (!aaaa.error && (aaaa.Answer || []).some((x) => x.type === 28)) out.a_fallback = true;
-    }
   }
   return out;
 }
@@ -11111,7 +11107,7 @@ async function domainInfo(input) {
   };
 }
 
-const BATCH_MAX = 25;
+const BATCH_MAX = 20; // keeps DNS subrequests under the Workers per-request limit
 const DOCS = {
   name: 'Email Address Checker API', version: VERSION,
   endpoints: {
