@@ -73,4 +73,4 @@ else if (r.did_you_mean) showHint(`Did you mean ${r.did_you_mean}?`);
 
 Disposable domain list: [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), CC0 1.0 (see `DISPOSABLE-LIST-LICENSE.txt`).
 
-Built with AI assistance (Claude) and reviewed/tested by Pajaron OU. Code licence: Apache-2.0.
+Created by AI (Claude, by Anthropic) at Mick Paja's direction. Code licence: Apache-2.0.
